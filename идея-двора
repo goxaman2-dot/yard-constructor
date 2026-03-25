@@ -1,0 +1,6 @@
+git clone https://github.com/goxaman2-dot/yard-constructor.git
+   cd yard-constructor
+   # скопируйте файлы сюда
+   git add .
+   git commit -m "Initial commit: yard constructor"
+   git push

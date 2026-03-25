@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конструктор благоустройства дворовой территории МКД</title>
+<style>
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'SF Mono', Monaco, 'Courier New', monospace;
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f5f5f5;
+  --color-background-tertiary: #eeeeee;
+  --color-text-primary: #212121;
+  --color-text-secondary: #757575;
+  --color-border-secondary: #e0e0e0;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background-primary: #1a1a1a;
+    --color-background-secondary: #2d2d2d;
+    --color-background-tertiary: #3d3d3d;
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #a0a0a0;
+    --color-border-secondary: #404040;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  padding: 20px;
+  min-height: 100vh;
+}
+.header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.header h1 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.header p {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+.wrap { padding: .5rem 0; font-size: 11px; max-width: 1200px; margin: 0 auto; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.plan-box { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 12px; overflow: auto; max-height: 800px; }
+.ctrl { display: flex; flex-direction: column; gap: 6px; max-height: 800px; overflow-y: auto; }
+.row { display: flex; gap: 6px; align-items: center; }
+.row label { font-size: 11px; color: var(--color-text-secondary); min-width: 55px; }
+.row input[type=range] { flex: 1; height: 20px; }
+.row span { min-width: 40px; font-size: 11px; text-align: right; font-weight: 500; }
+h4 { font-size: 12px; font-weight: 600; margin: 8px 0 4px; display: flex; align-items: center; gap: 5px; }
+.mkd-info { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 8px; font-size: 10px; margin: 5px 0; }
+.mkd-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid var(--color-border-secondary); }
+.mkd-row:last-child { border-bottom: none; }
+.norm-box { background: #FFF3E0; border: 1px solid #FF9800; border-radius: var(--border-radius-md); padding: 8px; font-size: 9px; margin: 5px 0; color: #E65100; }
+.norm-box b { color: #BF360C; }
+.balance-box { background: var(--color-background-tertiary); border-radius: var(--border-radius-md); padding: 10px; margin: 6px 0; }
+.balance-title { font-size: 10px; color: var(--color-text-secondary); margin-bottom: 6px; font-weight: 600; }
+.balance-bar { height: 24px; background: #E0E0E0; border-radius: 12px; overflow: hidden; display: flex; }
+.bar-seg { height: 100%; transition: width .25s; }
+.bar-drive { background: #78909C; }
+.bar-setback { background: #FFCC80; }
+.bar-access { background: #A1887F; }
+.bar-park { background: #90A4AE; }
+.bar-green { background: #81C784; }
+.bar-obj { background: #64B5F6; }
+.bar-free { background: #E8F5E9; }
+.balance-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 9px; }
+.leg-item { display: flex; align-items: center; gap: 4px; }
+.leg-dot { width: 12px; height: 12px; border-radius: 3px; }
+.cap-msg { border-radius: var(--border-radius-md); padding: 8px; margin: 5px 0; font-size: 10px; }
+.cap-ok { background: #E8F5E9; border: 1px solid #66BB6A; color: #2E7D32; }
+.cap-warn { background: #FFEBEE; border: 1px solid #EF5350; color: #C62828; }
+.stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 6px 0; }
+.stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 8px; text-align: center; }
+.stat-l { font-size: 9px; color: var(--color-text-secondary); }
+.stat-v { font-size: 15px; font-weight: 600; }
+.stat-v.ok { color: #2E7D32; }
+.stat-v.warn { color: #F57C00; }
+.stat-v.err { color: #C62828; }
+.btn-row { display: flex; gap: 5px; margin-bottom: 4px; }
+.btn { flex: 1; padding: 8px; font-size: 10px; border-radius: var(--border-radius-md); cursor: pointer; border: 1px solid var(--color-border-secondary); background: var(--color-background-primary); transition: all 0.2s; }
+.btn:hover { background: var(--color-background-tertiary); }
+.btn.green { background: #E8F5E9; border-color: #4CAF50; color: #2E7D32; }
+.obj-list { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.obj { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: var(--border-radius-md); background: var(--color-background-secondary); cursor: pointer; transition: all 0.2s; }
+.obj:hover { background: var(--color-background-tertiary); }
+.obj.on { background: #E3F2FD; border: 1px solid #2196F3; }
+.obj.disabled { opacity: 0.35; pointer-events: none; }
+.chk { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--color-border-secondary); font-size: 9px; display: flex; align-items: center; justify-content: center; }
+.obj.on .chk { background: #1976D2; color: #fff; border-color: #1976D2; }
+.obj-nm { flex: 1; font-size: 10px; }
+.obj-area { font-size: 9px; color: var(--color-text-secondary); }
+.obj-pr { font-size: 9px; color: #2E7D32; font-weight: 500; }
+.total-box { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); border-radius: var(--border-radius-md); padding: 12px; margin-top: 8px; }
+.total-l { font-size: 9px; color: #1565C0; }
+.total-v { font-size: 22px; font-weight: 700; color: #0D47A1; }
+.formula-box { background: var(--color-background-tertiary); border-radius: var(--border-radius-md); padding: 8px; margin-top: 8px; font-family: var(--font-mono); font-size: 10px; color: var(--color-text-secondary); }
+.modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 100; }
+.modal.show { display: flex; }
+.modal-box { background: var(--color-background-primary); border-radius: var(--border-radius-lg); padding: 20px; max-width: 360px; width: 90%; }
+.modal h3 { font-size: 16px; margin-bottom: 12px; display: flex; }
+.modal-close { margin-left: auto; cursor: pointer; font-size: 20px; }
+.green-opt { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+.green-opt:hover { background: var(--color-background-tertiary); }
+.green-opt.on { background: #E8F5E9; border: 2px solid #4CAF50; }
+.green-chk { width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--color-border-secondary); }
+.green-opt.on .green-chk { background: #4CAF50; border-color: #4CAF50; }
+.green-nm { font-size: 13px; font-weight: 500; flex: 1; }
+.green-pr { font-size: 11px; color: #2E7D32; }
+.footer { text-align: center; margin-top: 20px; font-size: 11px; color: var(--color-text-secondary); }
+.footer a { color: #1976D2; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🏗 Конструктор благоустройства дворовой территории</h1>
+  <p>Интерактивный расчёт по нормативам СП 4.13130.2013, СанПиН, СНиП • Цены на 01.04.2026</p>
+</div>
+<div class="wrap">
+<div class="grid">
+<div>
+<div class="plan-box"><svg id="yard" width="100%" viewBox="0 0 900 750"></svg></div>
+<div class="formula-box" id="formula"></div>
+</div>
+<div class="ctrl">
+<h4>📐 Параметры двора</h4>
+<div class="row"><label>Длина</label><input type="range" id="len" min="80" max="200" value="150" oninput="upd()"><span id="lenV">150м</span></div>
+<div class="row"><label>Ширина</label><input type="range" id="wid" min="50" max="150" value="100" oninput="upd()"><span id="widV">100м</span></div>
+<div class="mkd-info">
+<div class="mkd-row"><b>🏢 МКД 1 (вертик.):</b><span>5 подъездов</span></div>
+<div class="mkd-row"><b>🏢 МКД 2 (гориз.):</b><span>8 подъездов</span></div>
+</div>
+<div class="norm-box">
+<b>📋 СП 4.13130.2013 п.8.8:</b><br>
+Отступ от стены МКД до проезда:<br>
+• до 28м (≤9 эт.): <b>5–8 м</b><br>
+• более 28м: <b>8–10 м</b><br><br>
+<b>📋 СанПиН:</b> Детские/спорт ≥12м от окон
+</div>
+<div class="mkd-info">
+<div class="mkd-row"><b>🔥 Отступ 5м:</b><span id="setbackArea">920 м²</span></div>
+<div class="mkd-row"><b>🛣 Проезд 6м:</b><span id="driveArea">1500 м²</span></div>
+<div class="mkd-row"><b>🚶 Подъездн. пути:</b><span id="accessArea">195 м²</span></div>
+</div>
+<h4>🚗 Парковка <span style="font-size:10px;color:var(--color-text-secondary);margin-left:auto" id="parkArea"></span></h4>
+<div class="row"><label>М/мест</label><input type="range" id="park" min="5" max="50" value="25" oninput="upd()"><span id="parkV">25</span></div>
+<div class="balance-box">
+<div class="balance-title">📊 БАЛАНС ТЕРРИТОРИИ</div>
+<div class="balance-bar" id="balanceBar"></div>
+<div class="balance-legend">
+<div class="leg-item"><div class="leg-dot" style="background:#FFCC80"></div>Отступ 5м</div>
+<div class="leg-item"><div class="leg-dot" style="background:#78909C"></div>Проезд 6м</div>
+<div class="leg-item"><div class="leg-dot" style="background:#A1887F"></div>Подъезды</div>
+<div class="leg-item"><div class="leg-dot" style="background:#90A4AE"></div>Паркинг</div>
+<div class="leg-item"><div class="leg-dot" style="background:#81C784"></div>Озеленение</div>
+<div class="leg-item"><div class="leg-dot" style="background:#64B5F6"></div>Объекты</div>
+</div>
+</div>
+<div class="cap-msg" id="capMsg"></div>
+<div class="stats">
+<div class="stat"><div class="stat-l">Площадь</div><div class="stat-v" id="sTotal">15 000</div></div>
+<div class="stat"><div class="stat-l">Доступно</div><div class="stat-v" id="sAvail">7 500</div></div>
+<div class="stat"><div class="stat-l">Остаток</div><div class="stat-v" id="sRem">4 000</div></div>
+</div>
+<h4>🌳 Озеленение <button class="btn green" onclick="openGreen()" style="margin-left:auto;padding:5px 10px">⚙ Настроить</button></h4>
+<div id="greenSum" style="font-size:9px;color:var(--color-text-secondary)">30% территории (норматив)</div>
+<h4>🏗 Объекты благоустройства <span style="font-size:9px;color:var(--color-text-secondary);margin-left:auto">01.04.2026</span></h4>
+<div class="btn-row">
+<button class="btn" onclick="selAll()">✓ Все</button>
+<button class="btn" onclick="selNone()">✕ Сброс</button>
+<button class="btn" onclick="selAuto()">⚡ Авто</button>
+</div>
+<div class="obj-list" id="olist"></div>
+<div class="total-box">
+<div class="total-l">💰 ИТОГО СМЕТА ПРОЕКТА</div>
+<div class="total-v" id="totalCost">0 ₽</div>
+</div>
+</div>
+</div>
+</div>
+<div class="modal" id="greenModal">
+<div class="modal-box">
+<h3>🌿 Озеленение территории <span class="modal-close" onclick="closeGreen()">×</span></h3>
+<div class="green-opt" id="gShrubs" onclick="togGreen('shrubs')"><div class="green-chk"></div><div class="green-nm">🌿 Кустарники</div><div class="green-pr">850 ₽/м²</div></div>
+<div class="green-opt" id="gTrees" onclick="togGreen('trees')"><div class="green-chk"></div><div class="green-nm">🌳 Деревья (крупномеры)</div><div class="green-pr">12 500 ₽/шт</div></div>
+<div class="green-opt" id="gWater" onclick="togGreen('water')"><div class="green-chk"></div><div class="green-nm">💧 Система автополива</div><div class="green-pr">750 ₽/м²</div></div>
+<div style="margin-top:14px;font-size:16px;font-weight:600;color:#2E7D32" id="greenCost">0 ₽</div>
+<button class="btn" onclick="closeGreen()" style="width:100%;margin-top:12px;padding:12px;font-size:12px">✓ Применить</button>
+</div>
+</div>
+<div class="footer">
+  Разработано с использованием нормативов: СП 4.13130.2013, СанПиН 2.1.2.2645-10, СП 113.13330.2016<br>
+  <a href="https://github.com" target="_blank">GitHub</a> • 2026
+</div>
+<script>
+const E1=5, E2=8, APW=3, APL=5, RW=6, SETBACK=5;
+const O=[
+{id:1,nm:'Беседка большая (6×6м)',a:36,z:'rest',c:'#FFAB91',price:185000},
+{id:2,nm:'Мангальная зона (5×5м)',a:25,z:'util',c:'#FFE082',d:30,price:145000},
+{id:3,nm:'Водоколонка',a:3,z:'util',c:'#81D4FA',price:28000},
+{id:4,nm:'Спортивная зона (15×10м)',a:150,z:'sport',c:'#F48FB1',d:12,price:780000},
+{id:5,nm:'Логотип проекта (3×3м)',a:9,z:'rest',c:'#CE93D8',price:45000},
+{id:6,nm:'Фотозона (3×2м)',a:6,z:'rest',c:'#B39DDB',price:65000},
+{id:7,nm:'Скамейки ×4',a:18,z:'rest',c:'#BCAAA4',price:72000},
+{id:8,nm:'Беседка малая (3×3м)',a:9,z:'rest',c:'#FFAB91',price:95000},
+{id:9,nm:'Детская площадка (12×8м)',a:96,z:'kids',c:'#64B5F6',d:12,price:1250000},
+{id:10,nm:'Палисадник (8×6м)',a:48,z:'green',c:'#81C784',price:185000},
+{id:11,nm:'Настольные игры (4×4м)',a:16,z:'rest',c:'#FFE082',price:58000},
+{id:12,nm:'Газон 30%',a:0,z:'green',c:'#81C784',price:450,isG:1},
+{id:13,nm:'Тротуары 8%',a:0,z:'path',c:'#B0BEC5',price:2800,isP:1},
+{id:14,nm:'Резиновое покрытие',a:0,z:'cover',c:'#B39DDB',price:3200,isC:1},
+{id:15,nm:'Освещение ×8 точек',a:0,z:'light',c:'#FFF176',price:320000,isL:1}
+];
+let sel = new Set(), L = 150, W = 100, P = 25;
+let greenOpts = {shrubs: false, trees: false, water: false};
+const gPr = {shrubs: 850, trees: 12500, water: 750};
+const fmt = n => n.toLocaleString('ru-RU');
+
+function openGreen() { document.getElementById('greenModal').classList.add('show'); }
+function closeGreen() { document.getElementById('greenModal').classList.remove('show'); upd(); }
+function togGreen(k) {
+  greenOpts[k] = !greenOpts[k];
+  document.getElementById('g' + k[0].toUpperCase() + k.slice(1)).classList.toggle('on', greenOpts[k]);
+  updGreenCost();
+}
+function updGreenCost() {
+  const gA = L * W * 0.3;
+  let c = 0, it = [];
+  if (greenOpts.shrubs) { c += gA * 0.15 * gPr.shrubs; it.push('Кустарники'); }
+  if (greenOpts.trees) { c += Math.ceil(gA / 200) * gPr.trees; it.push('Деревья'); }
+  if (greenOpts.water) { c += gA * gPr.water; it.push('Автополив'); }
+  document.getElementById('greenCost').textContent = fmt(Math.round(c)) + ' ₽';
+  document.getElementById('greenSum').textContent = it.length ? '30%: ' + it.join(', ') : '30% территории (норматив)';
+}
+
+function calcAccess() { return (E1 + E2) * APW * APL; }
+function calcSetback() { return W * 0.75 * SETBACK + L * 0.72 * SETBACK; }
+function calcDrive() { return (L + W) * RW; }
+function calc() {
+  const S = L * W, Sdr = calcDrive(), Ssb = calcSetback(), Spk = P * 13.25, Sac = calcAccess();
+  const Sgr = sel.has(12) ? S * 0.3 : 0, Spt = sel.has(13) ? S * 0.08 : 0;
+  return {S, Sdr, Ssb, Spk, Sac, Sgr, Spt, avail: S - Sdr - Ssb - Spk - Sac - Sgr - Spt};
+}
+
+function selAll() { O.forEach(o => sel.add(o.id)); renderList(); upd(); }
+function selNone() { sel.clear(); renderList(); upd(); }
+function selAuto() {
+  sel.clear();
+  sel.add(12); sel.add(13); sel.add(15);
+  const {avail} = calc();
+  let u = 0;
+  [...O].filter(o => o.a > 0 && !o.isG && !o.isP).sort((a, b) => b.a - a.a).forEach(o => {
+    if (u + o.a <= avail * 0.55) { sel.add(o.id); u += o.a; }
+  });
+  renderList(); upd();
+}
+
+function renderList() {
+  const {avail} = calc();
+  let uSel = 0;
+  sel.forEach(id => { const o = O.find(x => x.id === id); if (o && o.a > 0 && !o.isG && !o.isP) uSel += o.a; });
+  document.getElementById('olist').innerHTML = O.map(o => {
+    const on = sel.has(o.id), fit = o.a === 0 || o.isG || o.isP || (uSel - (on ? o.a : 0) + o.a) <= avail;
+    let c = 'obj'; if (on) c += ' on'; if (!fit && !on) c += ' disabled';
+    const aS = o.a > 0 ? o.a + 'м²' : (o.isG ? '30%' : (o.isP ? '8%' : '—'));
+    return `<div class="${c}" onclick="tog(${o.id})"><div class="chk">${on ? '✓' : ''}</div><span class="obj-nm">${o.nm}</span><span class="obj-area">${aS}</span><span class="obj-pr">${fmt(o.price)}${o.isG || o.isP || o.isC ? '/м²' : '₽'}</span></div>`;
+  }).join('');
+}
+function tog(id) { sel.has(id) ? sel.delete(id) : sel.add(id); renderList(); upd(); }
+
+function upd() {
+  L = +document.getElementById('len').value;
+  W = +document.getElementById('wid').value;
+  P = +document.getElementById('park').value;
+  document.getElementById('lenV').textContent = L + 'м';
+  document.getElementById('widV').textContent = W + 'м';
+  document.getElementById('parkV').textContent = P;
+  const {S, Sdr, Ssb, Spk, Sac, Sgr, Spt, avail} = calc();
+  document.getElementById('parkArea').textContent = '= ' + fmt(Math.round(Spk)) + ' м²';
+  document.getElementById('accessArea').textContent = fmt(Math.round(Sac)) + ' м²';
+  document.getElementById('setbackArea').textContent = fmt(Math.round(Ssb)) + ' м²';
+  document.getElementById('driveArea').textContent = fmt(Math.round(Sdr)) + ' м²';
+  document.getElementById('sTotal').textContent = fmt(S) + ' м²';
+  document.getElementById('sAvail').textContent = fmt(Math.round(avail)) + ' м²';
+
+  let Sobj = 0, cost = 0;
+  O.filter(o => sel.has(o.id)).forEach(o => {
+    if (o.isG) cost += Sgr * o.price;
+    else if (o.isP) cost += Spt * o.price;
+    else if (o.isC) cost += ((sel.has(9) ? 96 : 0) + (sel.has(4) ? 150 : 0)) * o.price;
+    else if (o.isL) cost += o.price;
+    else { Sobj += o.a; cost += o.price; }
+  });
+  if (greenOpts.shrubs) cost += Sgr * 0.15 * gPr.shrubs;
+  if (greenOpts.trees) cost += Math.ceil(Sgr / 200) * gPr.trees;
+  if (greenOpts.water) cost += Sgr * gPr.water;
+
+  const rem = avail - Sobj;
+  const remEl = document.getElementById('sRem');
+  remEl.textContent = fmt(Math.round(rem)) + ' м²';
+  remEl.className = 'stat-v ' + (rem < 0 ? 'err' : (rem < avail * 0.15 ? 'warn' : 'ok'));
+
+  const pSb = (Ssb / S * 100), pD = (Sdr / S * 100), pA = (Sac / S * 100), pP = (Spk / S * 100), pG = (Sgr / S * 100), pO = (Sobj / S * 100);
+  const pF = Math.max(0, 100 - pSb - pD - pA - pP - pG - pO);
+  document.getElementById('balanceBar').innerHTML = `
+    <div class="bar-seg bar-setback" style="width:${pSb}%"></div>
+    <div class="bar-seg bar-drive" style="width:${pD}%"></div>
+    <div class="bar-seg bar-access" style="width:${pA}%"></div>
+    <div class="bar-seg bar-park" style="width:${pP}%"></div>
+    <div class="bar-seg bar-green" style="width:${pG}%"></div>
+    <div class="bar-seg bar-obj" style="width:${pO}%"></div>
+    <div class="bar-seg bar-free" style="width:${pF}%"></div>`;
+
+  const capEl = document.getElementById('capMsg');
+  if (rem < 0) {
+    capEl.className = 'cap-msg cap-warn';
+    capEl.innerHTML = `⚠️ Превышение на <b>${fmt(Math.abs(Math.round(rem)))} м²</b> — уменьшите парковку или объекты`;
+  } else {
+    capEl.className = 'cap-msg cap-ok';
+    capEl.innerHTML = `✓ Резерв территории: ${fmt(Math.round(rem))} м² (${Math.round(rem / S * 100)}%)`;
+  }
+
+  document.getElementById('totalCost').textContent = fmt(Math.round(cost)) + ' ₽';
+  document.getElementById('formula').innerHTML = `S<sub>дост</sub> = ${fmt(S)} − ${fmt(Math.round(Ssb))}<sub>отступ</sub> − ${fmt(Math.round(Sdr))}<sub>проезд</sub> − ${fmt(Math.round(Sac))}<sub>подъезд</sub> − ${fmt(Math.round(Spk))}<sub>парк</sub> = <b>${fmt(Math.round(avail))} м²</b> · Остаток: <span style="color:${rem < 0 ? '#C62828' : '#2E7D32'};font-weight:600">${fmt(Math.round(rem))} м²</span>`;
+  updGreenCost();
+  renderList();
+  draw(S, Sdr, Ssb, Spk, Sac, Sgr, Sobj);
+}
+
+function draw(S, Sdr, Ssb, Spk, Sac, Sgr, Sobj) {
+  const svg = document.getElementById('yard'), pad = 70, aW = 900 - pad * 2, aH = 750 - pad * 2;
+  const sc = Math.min(aW / L, aH / W), w = L * sc, h = W * sc, ox = (900 - w) / 2, oy = (750 - h) / 2;
+  const rw = RW * sc, sb = SETBACK * sc;
+  let s = '';
+  const hasG = sel.has(12);
+
+  // Внутренняя зона благоустройства
+  const innerX = ox + sb + rw, innerY = oy + sb, innerW = w - sb - rw, innerH = h - sb - rw;
+  s += `<rect x="${innerX}" y="${innerY}" width="${innerW}" height="${innerH}" fill="${hasG ? '#C8E6C9' : '#E8F5E9'}" stroke="#BDBDBD" stroke-width="1.5" rx="6"/>`;
+
+  // Зона отступа 5м от МКД1
+  const m1h = h * 0.75, m1y = oy + (h - m1h) / 2;
+  s += `<rect x="${ox}" y="${m1y}" width="${sb}" height="${m1h}" fill="#FFE0B2" stroke="#FF9800" stroke-width="1" stroke-dasharray="6 3" rx="3"/>`;
+  s += `<text x="${ox + sb / 2}" y="${m1y + m1h / 2}" text-anchor="middle" font-size="11" fill="#E65100" font-weight="500" transform="rotate(-90 ${ox + sb / 2} ${m1y + m1h / 2})">ОТСТУП 5м (СП 4.13130)</text>`;
+
+  // Зона отступа 5м от МКД2
+  const m2w = w * 0.72, m2x = ox + (w - m2w) / 2;
+  s += `<rect x="${m2x}" y="${oy}" width="${m2w}" height="${sb}" fill="#FFE0B2" stroke="#FF9800" stroke-width="1" stroke-dasharray="6 3" rx="3"/>`;
+  s += `<text x="${m2x + m2w / 2}" y="${oy + sb / 2 + 4}" text-anchor="middle" font-size="11" fill="#E65100" font-weight="500">ОТСТУП 5м (СП 4.13130)</text>`;
+
+  // Проезд 6м Г-образный
+  s += `<rect x="${ox + sb}" y="${oy}" width="${rw}" height="${h}" fill="#78909C" rx="3"/>`;
+  s += `<line x1="${ox + sb + rw / 2}" y1="${oy + 25}" x2="${ox + sb + rw / 2}" y2="${oy + h - 25}" stroke="#fff" stroke-width="2" stroke-dasharray="15 10"/>`;
+  s += `<rect x="${ox}" y="${oy + h - rw}" width="${w}" height="${rw}" fill="#78909C" rx="3"/>`;
+  s += `<line x1="${ox + 25}" y1="${oy + h - rw / 2}" x2="${ox + w - 25}" y2="${oy + h - rw / 2}" stroke="#fff" stroke-width="2" stroke-dasharray="15 10"/>`;
+
+  s += `<text x="${ox + sb + rw / 2}" y="${oy + h * 0.3}" text-anchor="middle" font-size="10" fill="#263238" font-weight="500" transform="rotate(-90 ${ox + sb + rw / 2} ${oy + h * 0.3})">ПРОЕЗД 6м</text>`;
+  s += `<text x="${ox + w / 2}" y="${oy + h - rw / 2 + 4}" text-anchor="middle" font-size="10" fill="#263238" font-weight="500">ПРОЕЗД 6м</text>`;
+
+  // МКД 1
+  const m1w = 28 * sc, m1x_pos = ox - m1w - 8;
+  s += `<rect x="${m1x_pos}" y="${m1y}" width="${m1w}" height="${m1h}" fill="#455A64" rx="5"/>`;
+  s += `<text x="${m1x_pos + m1w / 2}" y="${m1y + m1h / 2}" text-anchor="middle" font-size="14" fill="#fff" font-weight="600" transform="rotate(-90 ${m1x_pos + m1w / 2} ${m1y + m1h / 2})">МКД 1</text>`;
+  for (let i = 0; i < E1; i++) {
+    const ey = m1y + 25 + i * (m1h - 50) / (E1 - 1);
+    s += `<rect x="${m1x_pos + m1w - 10}" y="${ey - 12}" width="10" height="24" fill="#8D6E63" rx="2"/>`;
+    s += `<text x="${m1x_pos + m1w - 5}" y="${ey + 4}" text-anchor="middle" font-size="10" fill="#fff" font-weight="500">${i + 1}</text>`;
+    s += `<path d="M${m1x_pos + m1w} ${ey} L${ox + sb + rw} ${ey}" stroke="#A1887F" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<rect x="${ox + sb + rw + 4}" y="${ey - 8}" width="14" height="16" fill="#BCAAA4" rx="3"/>`;
+  }
+
+  // МКД 2
+  const m2h = 28 * sc, m2y_pos = oy - m2h - 8;
+  s += `<rect x="${m2x}" y="${m2y_pos}" width="${m2w}" height="${m2h}" fill="#455A64" rx="5"/>`;
+  s += `<text x="${m2x + m2w / 2}" y="${m2y_pos + m2h / 2 + 5}" text-anchor="middle" font-size="14" fill="#fff" font-weight="600">МКД 2</text>`;
+  for (let i = 0; i < E2; i++) {
+    const ex = m2x + 20 + i * (m2w - 40) / (E2 - 1);
+    s += `<rect x="${ex - 10}" y="${m2y_pos + m2h - 10}" width="20" height="10" fill="#8D6E63" rx="2"/>`;
+    s += `<text x="${ex}" y="${m2y_pos + m2h - 2}" text-anchor="middle" font-size="9" fill="#fff" font-weight="500">${i + 1}</text>`;
+    s += `<path d="M${ex} ${m2y_pos + m2h} L${ex} ${oy + sb}" stroke="#A1887F" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<rect x="${ex - 7}" y="${oy + sb + 4}" width="14" height="12" fill="#BCAAA4" rx="3"/>`;
+  }
+
+  // Размерные линии
+  s += `<line x1="${m1x_pos + m1w + 4}" y1="${m1y - 16}" x2="${ox + sb - 4}" y2="${m1y - 16}" stroke="#E65100" stroke-width="1.5"/>`;
+  s += `<line x1="${m1x_pos + m1w + 4}" y1="${m1y - 20}" x2="${m1x_pos + m1w + 4}" y2="${m1y - 12}" stroke="#E65100" stroke-width="1.5"/>`;
+  s += `<line x1="${ox + sb - 4}" y1="${m1y - 20}" x2="${ox + sb - 4}" y2="${m1y - 12}" stroke="#E65100" stroke-width="1.5"/>`;
+  s += `<text x="${(m1x_pos + m1w + ox + sb) / 2}" y="${m1y - 22}" text-anchor="middle" font-size="10" fill="#E65100" font-weight="600">5м</text>`;
+
+  s += `<line x1="${m2x + m2w + 16}" y1="${m2y_pos + m2h + 4}" x2="${m2x + m2w + 16}" y2="${oy + sb - 4}" stroke="#E65100" stroke-width="1.5"/>`;
+  s += `<text x="${m2x + m2w + 28}" y="${(m2y_pos + m2h + oy + sb) / 2 + 4}" font-size="10" fill="#E65100" font-weight="600">5м</text>`;
+
+  // Въезд/выезд
+  s += `<path d="M${ox - 35} ${oy - 30} L${ox + sb + rw / 2 - 10} ${oy + 30}" stroke="#43A047" stroke-width="5" stroke-linecap="round" marker-end="url(#arrG)"/>`;
+  s += `<text x="${ox - 30}" y="${oy - 40}" font-size="12" fill="#2E7D32" font-weight="600">ВЪЕЗД</text>`;
+  s += `<path d="M${ox + w - 30} ${oy + h - rw / 2} L${ox + w + 35} ${oy + h + 30}" stroke="#E53935" stroke-width="5" stroke-linecap="round" marker-end="url(#arrR)"/>`;
+  s += `<text x="${ox + w + 20}" y="${oy + h + 50}" font-size="12" fill="#C62828" font-weight="600">ВЫЕЗД</text>`;
+  s += `<defs><marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#43A047"/></marker><marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E53935"/></marker></defs>`;
+
+  // Парковка
+  const pW = Math.min(P * 4 * sc, innerW * 0.65), pH = Math.min(16 * sc, rw);
+  const pX = innerX + (innerW - pW) / 2, pY = oy + h - rw - pH - 10;
+  s += `<rect x="${pX}" y="${pY}" width="${pW}" height="${pH}" fill="#90A4AE" rx="4"/>`;
+  const sp = Math.min(P, Math.floor(pW / (4 * sc)));
+  for (let i = 1; i < sp; i++) s += `<line x1="${pX + i * pW / sp}" y1="${pY}" x2="${pX + i * pW / sp}" y2="${pY + pH}" stroke="#607D8B" stroke-width="0.8"/>`;
+  s += `<text x="${pX + pW / 2}" y="${pY + pH / 2 + 4}" text-anchor="middle" font-size="11" fill="#263238" font-weight="600">ПАРКОВКА ${P} м/м</text>`;
+
+  // Санитарная зона 12м
+  const z12 = 12 * sc;
+  if (z12 < innerH) {
+    s += `<rect x="${innerX}" y="${innerY}" width="${innerW}" height="${Math.min(z12, innerH)}" fill="rgba(244,67,54,0.06)" stroke="#EF5350" stroke-width="1" stroke-dasharray="4 3"/>`;
+    s += `<text x="${innerX + 10}" y="${innerY + z12 - 8}" font-size="9" fill="#E53935" font-weight="500">≥12м от окон МКД (СанПиН)</text>`;
+  }
+
+  // Озеленение
+  if (hasG) {
+    if (greenOpts.shrubs) {
+      for (let i = 0; i < 10; i++) s += `<ellipse cx="${innerX + 25 + i * (innerW - 50) / 9}" cy="${pY - 18}" rx="10" ry="6" fill="#66BB6A" opacity="0.7"/>`;
+      for (let i = 0; i < 6; i++) s += `<ellipse cx="${innerX + innerW - 15}" cy="${innerY + 30 + i * (innerH - 60) / 5}" rx="8" ry="10" fill="#66BB6A" opacity="0.7"/>`;
+    }
+    if (greenOpts.trees) {
+      [[innerX + innerW - 45, innerY + 45], [innerX + innerW - 45, pY - 50], [innerX + innerW / 2, innerY + innerH / 2], [innerX + 50, pY - 50]].forEach(([tx, ty]) => {
+        s += `<circle cx="${tx}" cy="${ty}" r="16" fill="#43A047" opacity="0.8"/>`;
+        s += `<circle cx="${tx}" cy="${ty}" r="10" fill="#66BB6A" opacity="0.9"/>`;
+      });
+    }
+    if (greenOpts.water) {
+      for (let i = 0; i < 6; i++) {
+        const wx = innerX + 50 + i * (innerW - 100) / 5;
+        s += `<circle cx="${wx}" cy="${pY - 35}" r="5" fill="#2196F3"/>`;
+        s += `<circle cx="${wx}" cy="${pY - 35}" r="12" fill="none" stroke="#2196F3" stroke-width="1" stroke-dasharray="3 2" opacity="0.6"/>`;
+      }
+    }
+  }
+
+  // Объекты
+  const topO = O.filter(o => sel.has(o.id) && o.a > 0 && (o.z === 'kids' || o.z === 'sport'));
+  const botO = O.filter(o => sel.has(o.id) && o.a > 0 && o.z !== 'kids' && o.z !== 'sport' && !o.isG && !o.isP && !o.isC && !o.isL);
+  const objY = innerY + z12 + 10, objH = pY - objY - 25;
+
+  if (topO.length && objH > 40) {
+    const tCols = topO.length, tCW = innerW / tCols;
+    topO.forEach((o, i) => {
+      const cx = innerX + i * tCW + tCW / 2, cy = objY + objH * 0.35;
+      const rw = Math.min(tCW * 0.85, 120), rh = Math.min(objH * 0.5, 80);
+      s += `<rect x="${cx - rw / 2}" y="${cy - rh / 2}" width="${rw}" height="${rh}" fill="${o.c}" rx="8" opacity="0.9" stroke="#fff" stroke-width="2"/>`;
+      s += `<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="11" fill="#333" font-weight="600">${o.nm.split('(')[0].trim()}</text>`;
+      s += `<text x="${cx}" y="${cy + 20}" text-anchor="middle" font-size="9" fill="#555">${o.a} м²</text>`;
+      s += `<circle cx="${cx + rw / 2 - 10}" cy="${cy - rh / 2 + 10}" r="8" fill="#4CAF50"/>`;
+      s += `<text x="${cx + rw / 2 - 10}" y="${cy - rh / 2 + 14}" text-anchor="middle" font-size="10" fill="#fff">✓</text>`;
+    });
+  }
+  if (botO.length && objH > 40) {
+    const cols = Math.min(5, botO.length), bCW = innerW / cols;
+    botO.forEach((o, i) => {
+      let cx = innerX + (i % cols) * bCW + bCW / 2, cy = objY + objH * 0.75;
+      if (o.d === 30) { cx = innerX + innerW - 50; cy = pY - 60; }
+      const rw = Math.min(bCW * 0.7, 70), rh = Math.min(objH * 0.35, 55);
+      s += `<rect x="${cx - rw / 2}" y="${cy - rh / 2}" width="${rw}" height="${rh}" fill="${o.c}" rx="6" opacity="0.85"/>`;
+      s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="9" fill="#333" font-weight="500">${o.nm.split('(')[0].trim().slice(0, 14)}</text>`;
+    });
+  }
+
+  // Освещение
+  if (sel.has(15)) {
+    [[innerX + 20, innerY + 20], [innerX + innerW - 20, innerY + 20], [innerX + 20, pY - 20], [innerX + innerW - 20, pY - 20],
+     [innerX + innerW / 3, objY + objH / 2], [innerX + 2 * innerW / 3, objY + objH / 2], [ox + sb + rw / 2, m1y + m1h * 0.25], [ox + sb + rw / 2, m1y + m1h * 0.75]].forEach(([lx, ly]) => {
+      s += `<circle cx="${lx}" cy="${ly}" r="8" fill="#FFF59D" stroke="#FBC02D" stroke-width="1.5"/>`;
+      s += `<circle cx="${lx}" cy="${ly}" r="3" fill="#F9A825"/>`;
+    });
+  }
+
+  // Масштаб
+  const sL = 20 * sc;
+  s += `<line x1="${ox + w - sL - 10}" y1="${oy + h + 40}" x2="${ox + w - 10}" y2="${oy + h + 40}" stroke="#757575" stroke-width="2"/>`;
+  s += `<line x1="${ox + w - sL - 10}" y1="${oy + h + 35}" x2="${ox + w - sL - 10}" y2="${oy + h + 45}" stroke="#757575" stroke-width="2"/>`;
+  s += `<line x1="${ox + w - 10}" y1="${oy + h + 35}" x2="${ox + w - 10}" y2="${oy + h + 45}" stroke="#757575" stroke-width="2"/>`;
+  s += `<text x="${ox + w - sL / 2 - 10}" y="${oy + h + 55}" text-anchor="middle" font-size="11" fill="#757575" font-weight="500">20 м</text>`;
+
+  // Компас
+  s += `<g transform="translate(${ox + w - 40},${oy + 45})">
+    <circle r="18" fill="#fff" stroke="#BDBDBD" stroke-width="1" opacity="0.95"/>
+    <path d="M0 -14L4 4L0 0L-4 4Z" fill="#E53935"/>
+    <path d="M0 14L4 -4L0 0L-4 -4Z" fill="#90A4AE"/>
+    <text y="1" text-anchor="middle" font-size="9" fill="#E53935" font-weight="600">N</text>
+  </g>`;
+
+  svg.innerHTML = s;
+}
+
+renderList();
+upd();
+</script>
+</body>
+</html>
